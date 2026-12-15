@@ -8,27 +8,31 @@ A full-stack demo storefront that connects a React shopping experience to a Java
 ![Database](https://img.shields.io/badge/Database-H2-336699)
 ![Build](https://img.shields.io/badge/Build-Maven-C71A36)
 
+
 ## Screenshots
 
-<!-- Add the PNG files to docs/screenshots, then remove the comment markers around each image below. -->
+### Product Catalog
 
-<!--
-### Product catalog
+Browse available products, search the catalog, view prices,
+and check real-time product availability.
 
-![Product catalog](docs/screenshots/product-catalog.png)
--->
+![Product Catalog](docs/screenshots/product-catalog.png)
 
-<!--
-### Shopping cart
+### Shopping Cart
 
-![Shopping cart](docs/screenshots/shopping-cart.png)
--->
+Add products to the shopping cart, manage quantities,
+and review the calculated order total before checkout.
 
-<!--
-### Order confirmation
+![Shopping Cart](docs/screenshots/shopping-cart.png)
 
-![Order confirmation](docs/screenshots/order-confirmation.png)
--->
+### Order Confirmation
+
+Create a demo order with server-side inventory validation.
+The application generates an order confirmation with a unique
+order ID and the final total. No real payments are processed.
+
+![Order Confirmation](docs/screenshots/order-confirmation.png)
+
 
 Screenshot gallery is being prepared. See the [capture checklist](docs/screenshots/README.md).
 
