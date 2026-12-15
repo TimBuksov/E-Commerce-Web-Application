@@ -13,7 +13,7 @@ mvn spring-boot:run
 Terminal 2:
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -26,4 +26,14 @@ Test backend: `mvn test`. Build frontend: `cd frontend && npm run build`.
 - `POST /api/orders` — create a demo order: `{"customerName":"Sample User","email":"sample@example.com","items":[{"productId":1,"quantity":2}]}`
 
 ## Known limitations
-This is an **educational demo**. No authentication, admin panel, payment gateway, tax calculation, or shipment logic. Do not use with real customer data or expose checkout publicly. Production improvements: authentication and admin RBAC, migrations, integration tests, inventory locking, idempotency, payments sandbox, PostgreSQL, and CI.
+This is an **educational demo**. No authentication, admin panel, payment gateway, tax calculation, or shipment logic. Do not use with real customer data or expose checkout publicly. Production improvements: authentication and admin RBAC, migrations, broader integration coverage, idempotency, a payments sandbox, and PostgreSQL.
+
+## Code formatting
+
+Run these commands from the project root. The Java check and API tests also run in GitHub Actions.
+
+```bash
+mvn spotless:apply
+mvn spotless:check test
+npx --yes prettier@3.6.2 --write 'frontend/**/*.{js,jsx,html,css}' '!**/node_modules/**' '!**/dist/**'
+```
