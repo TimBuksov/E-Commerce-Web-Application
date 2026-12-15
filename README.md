@@ -1,39 +1,139 @@
-# E-Commerce Web Application (Demo Shop)
+# E-Commerce Web Application
 
-A junior-level full-stack demo using **Java 21 + Spring Boot + JPA** for the backend and **React + Vite** for the storefront. Includes a product catalog, search, cart, stock validation, and saved demo orders. **No payments or real fulfilment.**
+A full-stack demo storefront that connects a React shopping experience to a Java REST API. The application demonstrates product browsing, cart management, server-side inventory validation and persistent demo order creation without processing real payments.
 
-## Run locally
-Requirements: Java 21, Maven 3.9+, Node.js 20.19+ / 22.12+.
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-3.5.6-6db33f)
+![React](https://img.shields.io/badge/React-19-149eca)
+![Database](https://img.shields.io/badge/Database-H2-336699)
+![Build](https://img.shields.io/badge/Build-Maven-C71A36)
 
-Terminal 1 (project root):
+## Screenshots
+
+<!-- Add the PNG files to docs/screenshots, then remove the comment markers around each image below. -->
+
+<!--
+### Product catalog
+
+![Product catalog](docs/screenshots/product-catalog.png)
+-->
+
+<!--
+### Shopping cart
+
+![Shopping cart](docs/screenshots/shopping-cart.png)
+-->
+
+<!--
+### Order confirmation
+
+![Order confirmation](docs/screenshots/order-confirmation.png)
+-->
+
+Screenshot gallery is being prepared. See the [capture checklist](docs/screenshots/README.md).
+
+## Key features
+
+- Browse a seeded catalog of four products with prices and available stock; product-name search is supported by the API.
+- Add and remove products from the cart, review quantities and calculated totals, and submit a demo checkout form.
+- Validate customer details, quantities, stock availability and duplicate product IDs on the server.
+- Calculate authoritative order totals using `BigDecimal` and persist order details as JSON.
+- Use transactional checkout and pessimistic database locks to prevent concurrent orders from overselling stock; roll back changes on failure.
+- Refresh inventory after checkout and show success or error feedback.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[React storefront] --> Proxy[Vite API proxy]
+    Proxy --> API[StoreController]
+    API --> PR[ProductRepository]
+    API --> CS[CheckoutService]
+    CS --> PR
+    CS --> OR[OrderRepository]
+    PR --> DB[(H2 database)]
+    OR --> DB
+```
+
+The storefront uses React 19 and Vite 6. Spring Boot exposes the REST API, Spring Data JPA handles persistence, and `CheckoutService` owns the transactional checkout logic. `SeedData` initializes the catalog when the product table is empty.
+
+## Getting started
+
+**Requirements:** JDK 21, Maven 3.9+, Node.js 20.19+ or 22.12+, and npm.
+
+Terminal 1 (repository root):
+
 ```bash
 mvn spring-boot:run
 ```
 
-Terminal 2:
+Terminal 2 (repository root):
+
 ```bash
 cd frontend
 npm ci
 npm run dev
 ```
 
-Visit http://localhost:5173; Vite proxies `/api` to http://localhost:8082. Seed products are created on first run. The database is local H2 and stored under `data/`.
+Open [http://localhost:5173](http://localhost:5173). The backend runs on port **8082** by default; Vite proxies `/api` requests to it. Keep both terminals running.
 
-Test backend: `mvn test`. Build frontend: `cd frontend && npm run build`.
+## Configuration
 
-## API
-- `GET /api/products` — list products (`?search=mouse` supported)
-- `POST /api/orders` — create a demo order: `{"customerName":"Sample User","email":"sample@example.com","items":[{"productId":1,"quantity":2}]}`
+The application uses a file-backed H2 database under `data/`. Local data is ignored by Git. Optional environment variables: `PORT`, `DB_URL`, `DB_USER`, and `DB_PASSWORD`. The H2 web console is disabled.
 
-## Known limitations
-This is an **educational demo**. No authentication, admin panel, payment gateway, tax calculation, or shipment logic. Do not use with real customer data or expose checkout publicly. Production improvements: authentication and admin RBAC, migrations, broader integration coverage, idempotency, a payments sandbox, and PostgreSQL.
+## REST API
 
-## Code formatting
+Base URL: `http://localhost:8082/api`
 
-Run these commands from the project root. The Java check and API tests also run in GitHub Actions.
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/products` | List products; optional `?search=mouse` filters by name |
+| POST | `/orders` | Create a demo order and reduce stock (201) |
+
+Example checkout request (`POST /api/orders`):
+
+```json
+{
+  "customerName": "Sample User",
+  "email": "sample@example.com",
+  "items": [{"productId": 1, "quantity": 2}]
+}
+```
+
+Use an existing product ID from `GET /api/products`. A successful response includes `orderId`, `total` and `status` (`DEMO_ORDER_CREATED`). Invalid cart data or insufficient stock returns HTTP 400.
+
+## Development and testing
+
+From the repository root:
 
 ```bash
 mvn spotless:apply
-mvn spotless:check test
+mvn clean test
+mvn spotless:check
+```
+
+GitHub Actions runs Java formatting checks and backend tests on pushes and pull requests. It also checks frontend formatting with Prettier 3.6.2.
+
+### Test coverage
+
+`CheckoutTest` covers successful checkout and stock updates, rollback on insufficient stock, and concurrent requests competing for the final unit.
+
+To verify the frontend build:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+CI also installs frontend dependencies and builds the React app. To format frontend source from the repository root:
+
+```bash
 npx --yes prettier@3.6.2 --write 'frontend/**/*.{js,jsx,html,css}' '!**/node_modules/**' '!**/dist/**'
 ```
+
+## Scope and future improvements
+
+This is a local portfolio demo, not a production shop. It has no authentication, admin panel, real payments, tax calculation or shipping. Do not expose checkout publicly or use real customer data.
+
+Potential improvements include user authentication, admin role-based access, database migrations, PostgreSQL, checkout idempotency, a payment sandbox and broader integration tests.
