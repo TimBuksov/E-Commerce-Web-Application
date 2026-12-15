@@ -34,7 +34,7 @@ order ID and the final total. No real payments are processed.
 ![Order Confirmation](docs/screenshots/order-confirmation.png)
 
 
-Screenshot gallery is being prepared. See the [capture checklist](docs/screenshots/README.md).
+
 
 ## Key features
 
